@@ -20,6 +20,14 @@ def _write_crash(tb: str) -> Path:
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass and hasattr(os, "add_dll_directory"):
+            os.add_dll_directory(meipass)
+            for sub in ("verovio.libs", "verovio", os.path.join("onnxruntime", "capi")):
+                dll_dir = os.path.join(meipass, sub)
+                if os.path.isdir(dll_dir):
+                    os.add_dll_directory(dll_dir)
     try:
         from muziekscan.desktop import main
 

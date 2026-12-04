@@ -15,6 +15,12 @@ Write-Host "PyInstaller installeren in .venv..."
 uv pip install --python .venv\Scripts\python.exe pyinstaller
 
 Write-Host "MuziekScan.exe bouwen..."
+$extraArgs = @()
+if (Test-Path ".venv\Lib\site-packages\verovio.libs") {
+    $extraArgs += @("--add-binary", ".venv\Lib\site-packages\verovio.libs\*.dll;verovio.libs")
+    $extraArgs += @("--add-binary", ".venv\Lib\site-packages\verovio.libs\*.dll;.")
+}
+
 .\.venv\Scripts\pyinstaller.exe `
     --noconfirm `
     --clean `
@@ -23,6 +29,7 @@ Write-Host "MuziekScan.exe bouwen..."
     --icon "windows\muziekscan.ico" `
     --paths "src" `
     --add-data "src\muziekscan\web\static;muziekscan\web\static" `
+    @extraArgs `
     --collect-all "muziekscan" `
     --collect-all "verovio" `
     --collect-all "rapidocr" `
