@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MuziekScan</title>
+  <link rel="icon" type="image/webp" href="/static/assets/brand-emblem.webp" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" onclick="switchTab('scan'); return false;">
+        <div class="brand-mark">
+          <img src="/static/assets/brand-emblem.webp" alt="MuziekScan" />
+        </div>
+        <div class="brand-text">
+          <h1>MuziekScan</h1>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigatie">
+        <button class="nav-pill active" data-tab="scan" onclick="switchTab('scan')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          Scannen
+        </button>
+        <button class="nav-pill" data-tab="files" onclick="switchTab('files')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          Bibliotheek
+        </button>
+        <button class="nav-pill" data-tab="status" onclick="switchTab('status')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          Status
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Thema wisselen" aria-label="Thema wisselen">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: SCANNEN -->
+    <section id="tab-scan" class="panel active">
+      <div class="hero-banner">
+        <div>
+          <h2>Bladmuziek scannen</h2>
+          <p>Foto of PDF direct klaar als <code>.mxl</code></p>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <!-- Linker kaart: Upload, Camera, Instrument & Opties -->
+        <div class="card hero-card">
+          <div id="dropzone" class="dropzone">
+            <img class="dropzone-art" src="/static/assets/scan-illustration.webp" alt="" />
+            <h3>Sleep foto of PDF</h3>
+            <div class="upload-actions" style="margin-top:0.9rem;" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('fileInput').click()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Bestand kiezen
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('cameraInput').click()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                Camera
+              </button>
+            </div>
+            <input id="fileInput" type="file" multiple accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp,.pdf" style="display:none" />
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" />
+          </div>
+
+          <ul id="selectedFiles" class="file-list"></ul>
+
+          <div class="field-stack">
+            <div class="field inst-picker">
+              <div class="inst-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="instrumentSearch" type="text" autocomplete="off"
+                       placeholder="Instrument (optioneel: altsax, bugel, trompet...)"
+                       onfocus="openInstrumentDropdown()"
+                       oninput="filterInstrumentDropdown(this.value)" />
+                <button type="button" id="instrumentClearBtn" class="inst-clear" title="Wis keuze" onclick="clearInstrumentSelection()">&times;</button>
+              </div>
+              <input id="instrumentId" type="hidden" value="" />
+              <div id="instrumentDropdown" class="inst-dropdown"></div>
+            </div>
+
+            <details class="advanced-box">
+              <summary>
+                <span style="display:inline-flex; align-items:center; gap:0.45rem;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  Opties
+                </span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </summary>
+              <div class="advanced-body">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="jobName">Bestandsnaam</label>
+                    <input id="jobName" type="text" placeholder="Automatisch" />
+                  </div>
+                  <div class="field">
+                    <label for="engineSelect">Engine</label>
+                    <select id="engineSelect">
+                      <option value="auto" selected>Auto (homr + Audiveris)</option>
+                      <option value="homr">homr</option>
+                      <option value="audiveris">Audiveris</option>
+                      <option value="oemer">oemer</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="modeSelect">Nacontrole</label>
+                    <select id="modeSelect">
+                      <option value="conservative" selected>Conservatief</option>
+                      <option value="mark_only">Alleen markeren</option>
+                      <option value="aggressive">Agressief</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cueModeSelect">Stichnoten</label>
+                    <select id="cueModeSelect">
+                      <option value="cue" selected>Kleine cue-noten</option>
+                      <option value="play">Meespelen</option>
+                      <option value="remove">Weglaten</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="toggle-row">
+                  <label class="toggle-chip"><input id="ocrCheck" type="checkbox" checked /> Titel-OCR</label>
+                  <label class="toggle-chip"><input id="splitSongsCheck" type="checkbox" checked /> Bundel splitsen</label>
+                  <label class="toggle-chip"><input id="saveSamplesCheck" type="checkbox" checked /> Bewaar bron</label>
+                </div>
+              </div>
+            </details>
+
+            <button id="convertBtn" class="btn btn-primary btn-lg" onclick="runConvert()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Omzetten
+            </button>
+          </div>
+
+          <div id="stepperCard" class="stepper-card">
+            <div class="stepper-head">
+              <span id="stepperTitle">Bezig...</span>
+              <span id="stepperTimer" class="badge badge-info">0s</span>
+            </div>
+            <div class="steps-track">
+              <div class="step-node" id="stepNode1"><div class="step-bar"><div class="step-bar-fill"></div></div><span class="step-label">Rechtzetten</span></div>
+              <div class="step-node" id="stepNode2"><div class="step-bar"><div class="step-bar-fill"></div></div><span class="step-label">Herkennen</span></div>
+              <div class="step-node" id="stepNode3"><div class="step-bar"><div class="step-bar-fill"></div></div><span class="step-label">Controle</span></div>
+              <div class="step-node" id="stepNode4"><div class="step-bar"><div class="step-bar-fill"></div></div><span class="step-label">Export</span></div>
+            </div>
+          </div>
+
+          <div id="errorBanner" class="muted" style="display:none; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:12px; background:var(--err-bg); color:var(--err); font-weight:600;"></div>
+        </div>
+
+        <!-- Rechter kaart: Recent -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent</h3>
+            <button class="icon-btn-sm" onclick="loadRecentList()" title="Ververs" aria-label="Ververs">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="recentList" class="recent-list">
+            <div class="muted">Laden...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEERDERE NUMMERS WISSELAAR -->
+      <div id="multiSongBar" class="card" style="display:none;">
+        <div class="card-header" style="margin-bottom:0.65rem;">
+          <h3 id="multiSongSummary">Nummers</h3>
+          <span class="badge badge-ok">Gesplitst</span>
+        </div>
+        <div id="multiSongTabs" class="segmented"></div>
+      </div>
+
+      <!-- RESULTAAT -->
+      <div id="resultCard" class="card" style="display:none;">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <h3 id="resTitle" style="font-size:1.3rem;"></h3>
+            <div id="resMeta" class="muted" style="margin-top:0.2rem;"></div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a id="dlMxl" class="btn btn-primary btn-sm" href="#" download>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              .mxl
+            </a>
+            <a id="dlXml" class="btn btn-secondary btn-sm" href="#" download>.musicxml</a>
+            <a id="dlReport" class="btn btn-secondary btn-sm" href="#" download>JSON</a>
+          </div>
+        </div>
+
+        <div id="resStats" class="kpi-strip"></div>
+
+        <div class="card-header" style="margin-top:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
+          <h3>Preview</h3>
+          <div class="segmented" id="previewModeTabs" style="margin-bottom:0;">
+            <button class="seg-btn active" data-view="musescore" onclick="setPreviewMode('musescore', this)">Notatie</button>
+            <button class="seg-btn" data-view="compare" onclick="setPreviewMode('compare', this)">Vergelijk</button>
+            <button class="seg-btn" data-view="opencv" onclick="setPreviewMode('opencv', this)">Bewerkt</button>
+            <button class="seg-btn" data-view="original" onclick="setPreviewMode('original', this)">Origineel</button>
+          </div>
+        </div>
+        <div id="previewStage" class="preview-stage"></div>
+
+        <div class="card-header" style="margin-top:1.4rem; margin-bottom:0.5rem;">
+          <h3>Controle</h3>
+        </div>
+        <div id="resIssues"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BIBLIOTHEEK -->
+    <section id="tab-files" class="panel">
+      <div class="page-intro">
+        <h2>Bibliotheek</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Invoer <code>samples/</code></h3>
+            <div style="display:flex; gap:0.4rem;">
+              <a id="samplesZipBtn" class="btn btn-secondary btn-sm" href="/api/folders/samples/zip" download>ZIP</a>
+              <button class="icon-btn-sm" onclick="refreshFolder('samples')" title="Ververs">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="samplesBreadcrumbs" class="breadcrumbs"></div>
+          <div class="toolbar">
+            <input id="remoteSampleUpload" type="file" multiple accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp,.pdf" style="display:none" onchange="uploadToCurrentFolder('samples', this.files)" />
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('remoteSampleUpload').click()">+ Upload</button>
+            <button class="btn btn-secondary btn-sm" onclick="createNewFolder('samples')">+ Map</button>
+            <button class="btn btn-secondary btn-sm" onclick="convertSelectedSamples()">Omzetten &rarr;</button>
+          </div>
+          <div id="samplesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Uitvoer <code>output/</code></h3>
+            <div style="display:flex; gap:0.4rem;">
+              <a id="outputZipBtn" class="btn btn-secondary btn-sm" href="/api/folders/output/zip" download>ZIP</a>
+              <button class="icon-btn-sm" onclick="refreshFolder('output')" title="Ververs">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="outputBreadcrumbs" class="breadcrumbs"></div>
+          <div class="toolbar">
+            <button class="btn btn-secondary btn-sm" onclick="createNewFolder('output')">+ Map</button>
+          </div>
+          <div id="outputList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATUS -->
+    <section id="tab-status" class="panel">
+      <div class="page-intro">
+        <h2>Status</h2>
+      </div>
+      <div class="card" id="statusCardContent">
+        <div class="muted">Laden...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBIELE ONDERBALK -->
+  <nav class="mobile-nav" aria-label="Mobiele navigatie">
+    <button class="mobile-nav-btn active" data-tab="scan" onclick="switchTab('scan')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      Scannen
+    </button>
+    <button class="mobile-nav-btn" data-tab="files" onclick="switchTab('files')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      Bibliotheek
+    </button>
+    <button class="mobile-nav-btn" data-tab="status" onclick="switchTab('status')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      Status
+    </button>
+  </nav>
+
+  <!-- LIGHTBOX ZOOM MODAL -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-bar" onclick="event.stopPropagation()">
+      <strong id="lightboxCaption">Preview</strong>
+      <div style="display:flex; gap:0.45rem;">
+        <button class="btn btn-secondary btn-sm" onclick="zoomLightbox(-0.25)">&minus;</button>
+        <button class="btn btn-secondary btn-sm" onclick="zoomLightbox(0.25)">+</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetLightboxZoom()">100%</button>
+        <button class="btn btn-primary btn-sm" onclick="closeLightbox()">Sluiten</button>
+      </div>
+    </div>
+    <div class="lightbox-body" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Preview" />
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

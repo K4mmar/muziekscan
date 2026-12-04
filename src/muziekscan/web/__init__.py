@@ -1,0 +1,1 @@
+"""Webapplicatie voor MuziekScan."""

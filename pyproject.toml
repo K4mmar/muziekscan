@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muziekscan"
+version = "0.1.0"
+description = "Lokale Optical Music Recognition (OMR) pijplijn die foto's en PDF's van bladmuziek omzet naar MuseScore MusicXML (.mxl)."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "homr",
+    "opencv-python-headless",
+    "music21",
+    "rapidocr-onnxruntime",
+    "pypdfium2",
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "Pillow",
+    "numpy",
+    "scipy",
+    "verovio",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=5.0",
+]
+
+[project.scripts]
+muziekscan = "muziekscan.cli:main"
+muziekscan-desktop = "muziekscan.desktop:launch_desktop"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+muziekscan = ["web/static/*", "web/static/assets/*"]
