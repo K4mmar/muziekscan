@@ -735,7 +735,13 @@ async function loadStatusPage() {
       <div class="card-header"><h3>Mappen</h3></div>
       <div class="file-list">
         <div class="file-item"><span><strong>samples/</strong></span><code>${escapeHtml(st.samples_dir)}</code></div>
-        <div class="file-item"><span><strong>output/</strong></span><code>${escapeHtml(st.output_dir)}</code></div>
+        <div class="file-item">
+          <span><strong>output/</strong></span>
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <code>${escapeHtml(st.output_dir)}</code>
+            ${window.pywebview?.api?.open_output_folder ? '<button class="btn btn-secondary btn-sm" onclick="window.pywebview.api.open_output_folder()">Open map</button>' : ""}
+          </div>
+        </div>
         ${(st.local_ips || []).map(ip => `<div class="file-item"><span><strong>LAN</strong></span><code>http://${escapeHtml(ip)}:${location.port || 8000}</code></div>`).join("")}
       </div>
     `;
@@ -758,6 +764,26 @@ function escapeHtml(s) {
 function escapeJs(s) {
   return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
+
+/* --- Desktop App Download Bridge (pywebview Opslaan als) --- */
+document.addEventListener("click", async e => {
+  const link = e.target.closest("a[download]");
+  if (!link) return;
+  const href = link.getAttribute("href");
+  if (!href || href === "#" || !window.pywebview?.api?.save_file) return;
+  e.preventDefault();
+  try {
+    const suggested = link.getAttribute("download") || "";
+    const res = await window.pywebview.api.save_file(href, suggested);
+    if (res?.saved && res?.path) {
+      showToast(`Opgeslagen: ${res.path}`);
+    } else if (res?.error) {
+      showToast(res.error);
+    }
+  } catch {
+    showToast("Opslaan mislukt");
+  }
+});
 
 /* --- Boot --- */
 loadInstrumentsCatalog();

@@ -121,15 +121,65 @@ def launch_desktop(
 
     try:
         import webview  # type: ignore[import-not-found]
+        from urllib.parse import unquote, urlparse
 
-        _log("Native pywebview-venster openen...")
-        webview.create_window(
+        if hasattr(webview, "settings") and isinstance(webview.settings, dict):
+            webview.settings["ALLOW_DOWNLOADS"] = True
+
+        downloads_dir = Path.home() / "Downloads"
+        initial_dir = str(downloads_dir if downloads_dir.exists() else o_dir)
+
+        class DesktopBridge:
+            def __init__(self) -> None:
+                self._window = None
+
+            def save_file(self, url_path: str, suggested_name: str = "") -> dict:
+                if self._window is None:
+                    return {"saved": False, "error": "Venster nog niet gereed."}
+                full_url = url_path if url_path.startswith("http") else f"{url}{url_path}"
+                parsed_name = unquote(Path(urlparse(full_url).path).name)
+                req = urllib.request.Request(full_url, method="GET")
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    cd = resp.headers.get("Content-Disposition", "")
+                    cd_name = ""
+                    if "filename=" in cd:
+                        cd_name = cd.split("filename=", 1)[1].split(";", 1)[0].strip().strip('"')
+                    fname = suggested_name.strip() or cd_name or parsed_name or "muziekscan_export"
+                    payload = resp.read()
+
+                save_dialog = (
+                    getattr(getattr(webview, "FileDialog", None), "SAVE", None)
+                    or getattr(webview, "SAVE_DIALOG", 30)
+                )
+                picked = self._window.create_file_dialog(
+                    save_dialog,
+                    directory=initial_dir,
+                    save_filename=fname,
+                )
+                if not picked:
+                    return {"saved": False, "cancelled": True}
+                dest_str = picked[0] if isinstance(picked, (list, tuple)) else str(picked)
+                dest = Path(dest_str)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(payload)
+                return {"saved": True, "path": str(dest)}
+
+            def open_output_folder(self) -> dict:
+                target = str(o_dir)
+                if hasattr(os, "startfile"):
+                    os.startfile(target)  # type: ignore[attr-defined]
+                return {"opened": True, "path": target}
+
+        bridge = DesktopBridge()
+        _log("Native pywebview-venster openen (ALLOW_DOWNLOADS=True)...")
+        bridge._window = webview.create_window(
             "MuziekScan",
             url,
             width=width,
             height=height,
             min_size=(880, 620),
             resizable=True,
+            js_api=bridge,
         )
         webview.start()
         _log("pywebview-venster gesloten.")
