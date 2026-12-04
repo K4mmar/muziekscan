@@ -24,7 +24,7 @@ jobs:
         shell: pwsh
         run: |
           uv venv --python 3.12 .venv
-          uv pip install --python .venv\Scripts\python.exe -e ".[desktop]" pytest
+          uv pip install --python .venv\Scripts\python.exe -e ".[desktop]" pytest httpx httpx2
           .\.venv\Scripts\python.exe -m pytest -q tests/test_preprocess.py tests/test_postprocess.py tests/test_consensus.py tests/test_web.py
 
       - name: Build MuziekScan.exe (met offline modellen)
