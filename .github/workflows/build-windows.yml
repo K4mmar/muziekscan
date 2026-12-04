@@ -31,11 +31,28 @@ jobs:
         shell: pwsh
         run: .\windows\build_exe.ps1
 
-      - name: Smoke test MuziekScan.exe --homr-worker --help
+      - name: Smoke test MuziekScan.exe
         shell: pwsh
+        env:
+          MUZIEKSCAN_NO_DIALOG: "1"
         run: |
-          $p = Start-Process -FilePath ".\dist\MuziekScan\MuziekScan.exe" -ArgumentList "--homr-worker","--help" -Wait -PassThru -NoNewWindow
-          if ($p.ExitCode -ne 0) { throw "MuziekScan.exe smoke test failed with $($p.ExitCode)" }
+          $logFile = Join-Path $env:LOCALAPPDATA "MuziekScan\desktop.log"
+          if (Test-Path $logFile) { Remove-Item $logFile -Force }
+
+          foreach ($argSet in @(@("--smoke-test"), @("--homr-worker", "--help"))) {
+            Write-Host "Running MuziekScan.exe $($argSet -join ' ')..."
+            $p = Start-Process -FilePath ".\dist\MuziekScan\MuziekScan.exe" -ArgumentList $argSet -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(30000)) {
+              $p.Kill()
+              if (Test-Path $logFile) { Get-Content $logFile }
+              throw "Timeout op MuziekScan.exe $($argSet -join ' ')"
+            }
+            if ($p.ExitCode -ne 0) {
+              if (Test-Path $logFile) { Get-Content $logFile }
+              throw "MuziekScan.exe $($argSet -join ' ') exit code: $($p.ExitCode)"
+            }
+          }
+          if (Test-Path $logFile) { Get-Content $logFile }
 
       - name: Install Inno Setup 6
         shell: pwsh

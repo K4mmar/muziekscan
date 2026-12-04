@@ -25,6 +25,7 @@ Write-Host "MuziekScan.exe bouwen..."
     --add-data "src\muziekscan\web\static;muziekscan\web\static" `
     --collect-all "muziekscan" `
     --collect-all "verovio" `
+    --collect-all "rapidocr" `
     --collect-all "rapidocr_onnxruntime" `
     --collect-all "homr" `
     --collect-all "onnxruntime" `
@@ -32,6 +33,8 @@ Write-Host "MuziekScan.exe bouwen..."
     --collect-all "pypdfium2_raw" `
     --collect-all "music21" `
     --collect-all "webview" `
+    --collect-all "clr_loader" `
+    --collect-all "pythonnet" `
     --hidden-import "uvicorn.logging" `
     --hidden-import "uvicorn.loops.auto" `
     --hidden-import "uvicorn.protocols.http.auto" `

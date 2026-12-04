@@ -14,9 +14,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-import uvicorn
-
-from .web.app import create_app
+from .config import PipelineConfig
 
 
 def _find_free_port(host: str = "127.0.0.1") -> int:
@@ -88,6 +86,8 @@ def launch_desktop(
 ) -> int:
     """Start de lokale server op een vrije poort en open MuziekScan in een native desktopvenster."""
     _ensure_std_streams()
+    import uvicorn
+    from .web.app import create_app
 
     default_samples, default_output = _default_app_dirs()
     s_dir = samples_dir or default_samples
@@ -176,6 +176,24 @@ def _ensure_std_streams() -> None:
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
+def _run_smoke_test() -> int:
+    _ensure_std_streams()
+    import pypdfium2
+    import verovio
+    from rapidocr_onnxruntime import RapidOCR
+
+    from .omr.homr_engine import HomrEngine
+    from .web.app import STATIC_DIR, create_app
+
+    assert (STATIC_DIR / "index.html").is_file(), f"Missing index.html in {STATIC_DIR}"
+    assert HomrEngine().is_available(), "HomrEngine is not available in frozen bundle"
+    app = create_app()
+    assert app is not None
+    assert pypdfium2 is not None and verovio is not None and RapidOCR is not None
+    _log("SMOKE_OK")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     import multiprocessing
@@ -191,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
 
         return int(homr_main() or 0)
 
+    if args and args[0] == "--smoke-test":
+        return _run_smoke_test()
+
     parser = argparse.ArgumentParser(description="MuziekScan Desktop App")
     parser.add_argument("--samples-dir", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -201,17 +222,18 @@ def main(argv: list[str] | None = None) -> int:
         tb = traceback.format_exc()
         _log(f"FATALE FOUT:\n{tb}")
         log_path = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MuziekScan" / "desktop.log"
-        try:
-            import ctypes
+        if os.environ.get("CI", "").lower() != "true" and os.environ.get("MUZIEKSCAN_NO_DIALOG") != "1":
+            try:
+                import ctypes
 
-            ctypes.windll.user32.MessageBoxW(
-                0,
-                f"MuziekScan kon niet starten.\n\nZie logbestand:\n{log_path}\n\n{tb[-600:]}",
-                "MuziekScan Fout",
-                0x10,
-            )
-        except Exception:
-            pass
+                ctypes.windll.user32.MessageBoxW(
+                    0,
+                    f"MuziekScan kon niet starten.\n\nZie logbestand:\n{log_path}\n\n{tb[-600:]}",
+                    "MuziekScan Fout",
+                    0x10,
+                )
+            except Exception:
+                pass
         raise
 
 
